@@ -1,0 +1,304 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HamzApp | Register</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2321d4c6'/%3E%3Cstop offset='1' stop-color='%23f3c969'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23111a28'/%3E%3Cpath d='M14 38c6-14 30-14 36 0' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='24' r='4' fill='%2321d4c6'/%3E%3Ccircle cx='42' cy='24' r='4' fill='%23f3c969'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="{% static 'assets/fonts/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/fontawesome/css/all.min.css' %}">
+    <style>
+        :root {
+            --bg: #0b111a;
+            --bg-2: #0e1622;
+            --surface: #111a28;
+            --ink: #f0f4fb;
+            --muted: #9aa7bb;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #21d4c6;
+            --accent-2: #f3c969;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --shadow: 0 30px 70px rgba(2, 6, 14, 0.7);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: "Manrope", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(900px 420px at 12% -12%, rgba(33, 212, 198, 0.22) 0%, transparent 60%),
+                radial-gradient(900px 420px at 88% 0%, rgba(243, 201, 105, 0.18) 0%, transparent 55%),
+                linear-gradient(130deg, var(--bg) 0%, var(--bg-2) 70%, #070b12 100%);
+            padding: 30px 16px;
+        }
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            filter: blur(95px);
+            opacity: 0.24;
+            z-index: -1;
+        }
+        body::before {
+            top: -160px;
+            right: -120px;
+            background: radial-gradient(circle, rgba(33, 212, 198, 0.6), transparent 70%);
+            animation: floatA 16s ease-in-out infinite;
+        }
+        body::after {
+            bottom: -180px;
+            left: -120px;
+            background: radial-gradient(circle, rgba(243, 201, 105, 0.28), transparent 70%);
+            animation: floatB 20s ease-in-out infinite;
+        }
+        @keyframes floatA { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(18px); } }
+        @keyframes floatB { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+        .card {
+            width: min(860px, 96vw);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: var(--shadow), 0 0 24px rgba(33, 212, 198, 0.12);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: "Fraunces", serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+        .logo-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: conic-gradient(from 120deg, var(--accent), #4ade80, var(--accent-2));
+        }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .full { grid-column: span 2; }
+        label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink);
+            font-size: 0.95rem;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(33, 212, 198, 0.2); }
+        option { background: var(--surface); }
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 24px rgba(33, 212, 198, 0.22);
+        }
+        .alert {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: var(--danger);
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+        .rules {
+            font-size: 0.8rem;
+            color: var(--muted);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 12px;
+            margin-top: 10px;
+        }
+        .rules span { display: flex; align-items: center; gap: 8px; }
+        .rules span.rule-met { color: var(--success); font-weight: 600; }
+        .pill {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border: 1px solid var(--border);
+        }
+        @media (max-width: 800px) {
+            .grid { grid-template-columns: 1fr; }
+            .full { grid-column: span 1; }
+            .header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <div class="logo"><span class="logo-mark"></span> HamzApp</div>
+            <span class="pill">Create your account</span>
+        </div>
+
+        {% if messages %}
+            <div class="alert">
+                {% for message in messages %}{{ message }}{% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="grid">
+                <div class="full">
+                    <label>I am a</label>
+                    <select name="role" id="roleSelect" onchange="toggleFields()" required>
+                        <option value="student">Student</option>
+                        <option value="employee">Employee</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>First Name</label>
+                    <input type="text" name="first_name" required placeholder="John">
+                </div>
+                <div>
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" required placeholder="Doe">
+                </div>
+
+                <div>
+                    <label>Birth Date</label>
+                    <input type="date" name="birth_date" min="1950-01-01" max="2015-12-31" required>
+                </div>
+                <div>
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" placeholder="+212 6...">
+                </div>
+
+                <div class="full">
+                    <label>Email Address</label>
+                    <input type="email" name="email" required placeholder="john.doe@ump.ac.ma">
+                </div>
+
+                <div class="full">
+                    <label>Password</label>
+                    <input type="password" name="password" id="passwordInput" required placeholder="Create a strong password"
+                           pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[.\-_@$!%*?&#])[A-Za-z\d.\-_@$!%*?&#]{8,}"
+                           title="Must meet all requirements below.">
+                    <div class="rules">
+                        <span id="rule-length"><i class="fa-regular fa-circle"></i> 8+ Characters</span>
+                        <span id="rule-upper"><i class="fa-regular fa-circle"></i> Uppercase Letter</span>
+                        <span id="rule-number"><i class="fa-regular fa-circle"></i> Number (0-9)</span>
+                        <span id="rule-symbol"><i class="fa-regular fa-circle"></i> Symbol (., -, _, @, #)</span>
+                    </div>
+                </div>
+
+                <div class="full">
+                    <label>UMP Faculty / School</label>
+                    <select name="faculty">
+                        {% for f in faculties %}
+                            <option value="{{ f.id }}">{{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="studentFields" class="full">
+                    <div class="grid">
+                        <div>
+                            <label>Study Year</label>
+                            <input type="number" name="year" min="1" max="5" value="1">
+                        </div>
+                        <div>
+                            <label>Major / Option</label>
+                            <input type="text" name="cursus_text" placeholder="e.g. AI & Big Data">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="employeeFields" class="full" style="display: none;">
+                    <div class="grid">
+                        <div>
+                            <label>Job Title</label>
+                            <select name="job">
+                                {% for j in jobs %}
+                                    <option value="{{ j.id }}">{{ j.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label>Office</label>
+                            <input type="text" name="office" placeholder="e.g. Block B, Room 14">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" style="margin-top: 18px;">Complete Registration</button>
+        </form>
+
+        <p style="margin-top: 18px; font-size:0.9rem; color:var(--muted);">
+            Already have an account? <a href="{% url 'login' %}" style="color:var(--accent); text-decoration:none; font-weight:600;">Sign In</a>
+        </p>
+    </div>
+
+    <script>
+        function toggleFields() {
+            const role = document.getElementById('roleSelect').value;
+            const studentFields = document.getElementById('studentFields');
+            const employeeFields = document.getElementById('employeeFields');
+            if (role === 'student') {
+                studentFields.style.display = 'block';
+                employeeFields.style.display = 'none';
+            } else {
+                studentFields.style.display = 'none';
+                employeeFields.style.display = 'block';
+            }
+        }
+        toggleFields();
+
+        const passwordInput = document.getElementById('passwordInput');
+        const rules = {
+            length: { el: document.getElementById('rule-length'), regex: /.{8,}/ },
+            upper:  { el: document.getElementById('rule-upper'),  regex: /[A-Z]/ },
+            number: { el: document.getElementById('rule-number'), regex: /[0-9]/ },
+            symbol: { el: document.getElementById('rule-symbol'), regex: /[.\-_@$!%*?&#]/ }
+        };
+
+        passwordInput.addEventListener('input', function() {
+            const val = this.value;
+            for (const key in rules) {
+                const rule = rules[key];
+                const icon = rule.el.querySelector('i');
+                if (rule.regex.test(val)) {
+                    rule.el.classList.add('rule-met');
+                    icon.classList.remove('fa-regular', 'fa-circle');
+                    icon.classList.add('fa-solid', 'fa-circle-check');
+                } else {
+                    rule.el.classList.remove('rule-met');
+                    icon.classList.remove('fa-solid', 'fa-circle-check');
+                    icon.classList.add('fa-regular', 'fa-circle');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

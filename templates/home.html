@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .page { padding: 30px 0 60px; }
+    .grid { display: grid; grid-template-columns: 1fr 300px; gap: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--shadow), 0 0 24px rgba(33, 212, 198, 0.12); position: relative; overflow: hidden; }
+    .card::after { display: none; }
+    .composer { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
+    .composer textarea {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 14px;
+        min-height: 90px;
+        width: 100%;
+        font-family: "Manrope", sans-serif;
+        font-size: 1rem;
+        resize: vertical;
+        background: var(--surface);
+        color: var(--ink);
+    }
+    .btn-primary {
+        background: var(--accent);
+        color: #0b111a;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 20px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(33, 212, 198, 0.2);
+    }
+    .post { margin-top: 18px; }
+    .post-head { display: flex; align-items: center; gap: 12px; }
+    .post-avatar { width: 44px; height: 44px; border-radius: 14px; background: #1b2533; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+    .post-meta { color: var(--muted); font-size: 0.85rem; }
+    .post-body { margin-top: 12px; line-height: 1.6; }
+    
+    .side-title { margin: 0 0 12px 0; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .friend-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+    .friend-item:last-child { border-bottom: none; }
+    .friend-link { color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .friend-avatar { width: 34px; height: 34px; border-radius: 10px; background: #1b2533; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+    .btn-ghost { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--accent); font-weight: 600; margin-top: 12px; }
+    .stat { display: flex; justify-content: space-between; padding: 8px 0; font-size: 0.9rem; color: var(--muted); }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>
+<div class="shell page">
+    <div class="card" style="margin-bottom: 24px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap: 16px;">
+            <div>
+                <h2 style="margin:0; font-family:'Fraunces', serif;">Welcome back, {{ person.first_name }}</h2>
+                <div style="color:var(--muted);">Share updates, connect with friends, and grow your campus network.</div>
+            </div>
+            
+        </div>
+        <form method="POST" style="margin-top:18px;">
+            {% csrf_token %}
+            <div class="composer">
+                <textarea name="content" placeholder="Write a post for your circle..."></textarea>
+                <button type="submit" class="btn-primary">Post</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="grid">
+        <div>
+            {% for m in messages_feed %}
+            <div class="card post">
+                <div class="post-head">
+                    <a href="{% url 'public_profile' m.author.id %}" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:12px;">
+                        <span class="post-avatar">{{ m.author.first_name|slice:":1" }}</span>
+                        <div>
+                            <div style="font-weight:600;">{{ m.author.get_full_name }}</div>
+                            <div class="post-meta">{{ m.publication_date|timesince }} ago</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="post-body">{{ m.content }}</div>
+                
+            </div>
+            {% empty %}
+                <div class="card" style="text-align:center; color:var(--muted);">No posts yet.</div>
+            {% endfor %}
+        </div>
+
+        <aside>
+            <div class="card">
+                <div class="side-title">Friends</div>
+                {% for f in friends %}
+                    <div class="friend-item">
+                        <a class="friend-link" href="{% url 'public_profile' f.id %}">
+                            <span class="friend-avatar">{{ f.first_name|slice:":1" }}</span>
+                            <span>{{ f.first_name }} {{ f.last_name }}</span>
+                        </a>
+                    </div>
+                {% empty %}
+                    <div style="color:var(--muted); font-size:0.9rem;">No friends yet.</div>
+                {% endfor %}
+                <a class="btn-ghost" href="{% url 'add_friend_page' %}"><i class="fa-solid fa-user-plus"></i> Add Friend</a>
+            </div>
+
+            <div class="card" style="margin-top: 18px;">
+                <div class="side-title">Quick stats</div>
+                <div class="stat"><span>Posts shared</span><span>{{ person.posts.count }}</span></div>
+                <div class="stat"><span>Friends</span><span>{{ person.friends.count }}</span></div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
