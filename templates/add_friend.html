@@ -2,15 +2,19 @@
 {% block content %}
 <style>
     .page { padding: 30px 0 60px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: var(--shadow), 0 0 24px rgba(33, 212, 198, 0.12); }
-    .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .card { background: linear-gradient(180deg, rgba(22, 31, 44, 0.98), rgba(17, 26, 40, 0.98)); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: var(--shadow), 0 0 24px rgba(33, 212, 198, 0.12); }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); transition: background 0.2s ease; }
     .row:last-child { border-bottom: none; }
+    .row:hover { background: rgba(255, 255, 255, 0.03); }
     .name { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
     .avatar { width: 40px; height: 40px; border-radius: 12px; background: #1b2533; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
-    .btn { padding: 8px 14px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 0.85rem; display: inline-block; }
+    .btn { padding: 8px 14px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 0.85rem; display: inline-block; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 6px 14px rgba(2, 6, 14, 0.25); transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease; }
     .btn-add { background: var(--accent); color: white; }
     .btn-accept { background: var(--accent-2); color: #111827; }
+    .btn:hover { box-shadow: 0 10px 20px rgba(2, 6, 14, 0.35); filter: brightness(0.98); }
+    .btn:active { transform: translateY(1px); }
     .status { color: var(--muted); font-size: 0.85rem; }
+    .empty-state { color: var(--muted); text-align: center; padding: 16px; border: 1px dashed var(--border); border-radius: 14px; }
     .hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
     .hero h2 { margin: 0; font-family: "Fraunces", serif; }
     @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
@@ -39,7 +43,7 @@
                 </div>
             </div>
         {% empty %}
-            <div class="status">No users found.</div>
+            <div class="empty-state">No users found.</div>
         {% endfor %}
     </div>
 </div>

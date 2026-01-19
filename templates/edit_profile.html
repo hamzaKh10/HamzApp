@@ -67,7 +67,7 @@
         }
         h2 { margin: 0 0 16px; font-family: "Fraunces", serif; }
         label { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
-        input {
+        input, select {
             width: 100%;
             padding: 12px 14px;
             border-radius: 12px;
@@ -76,9 +76,13 @@
             color: var(--ink);
             font-size: 0.95rem;
             margin-bottom: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
+        option { background: var(--surface); }
         input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(33, 212, 198, 0.2); }
-        .btn { width: 100%; border: none; border-radius: 14px; padding: 12px; background: var(--accent); color: white; font-weight: 600; cursor: pointer; box-shadow: 0 0 24px rgba(33, 212, 198, 0.22); }
+        .btn { width: 100%; border: none; border-radius: 14px; padding: 12px; background: var(--accent); color: white; font-weight: 600; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 6px 14px rgba(2, 6, 14, 0.25); transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease; }
+        .btn:hover { box-shadow: 0 10px 20px rgba(2, 6, 14, 0.35); filter: brightness(0.98); }
+        .btn:active { transform: translateY(1px); }
         .link { display: block; text-align: center; margin-top: 12px; color: var(--muted); text-decoration: none; }
     </style>
 </head>
@@ -96,12 +100,26 @@
             <label>Phone</label>
             <input type="text" name="phone" value="{{ person.phone }}">
 
+            <label>Faculty</label>
+            <select name="faculty">
+                {% for f in faculties %}
+                    {% if person.student %}
+                        <option value="{{ f.id }}" {% if person.student.faculty and person.student.faculty.id == f.id %}selected{% endif %}>{{ f.name }}</option>
+                    {% else %}
+                        <option value="{{ f.id }}" {% if person.employee.faculty and person.employee.faculty.id == f.id %}selected{% endif %}>{{ f.name }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+
             {% if person.student %}
             <label>Current Year</label>
             <input type="number" name="year" value="{{ person.student.year }}">
 
             <label>Major / Cursus</label>
             <input type="text" name="cursus" value="{{ person.student.cursus }}">
+            {% elif person.employee %}
+            <label>Office</label>
+            <input type="text" name="office" value="{{ person.employee.office }}">
             {% endif %}
 
             <button type="submit" class="btn">Save Changes</button>

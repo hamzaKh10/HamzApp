@@ -59,7 +59,7 @@ def register_view(request):
             if role == 'student':
                 Student.objects.create(
                     user=user, first_name=first_name, last_name=last_name, 
-                    email=email, phone=phone, birth_date=birth_date_str,
+                    email=email, password=password, phone=phone, birth_date=valid_date,
                     registration_number=f"STU-{user.id}", 
                     year=request.POST.get('year', 1), 
                     cursus=cursus_text,
@@ -68,7 +68,7 @@ def register_view(request):
             else:
                 Employee.objects.create(
                     user=user, first_name=first_name, last_name=last_name, 
-                    email=email, phone=phone, birth_date=birth_date_str,
+                    email=email, password=password, phone=phone, birth_date=valid_date,
                     registration_number=f"EMP-{user.id}", 
                     office=office_text, 
                     job=job_obj,
@@ -139,19 +139,31 @@ def profile_view(request):
 @login_required
 def edit_profile_view(request):
     person = request.user.profile
+    faculties = Faculty.objects.all()
     if request.method == 'POST':
         person.first_name = request.POST.get('first_name')
         person.last_name = request.POST.get('last_name')
         person.phone = request.POST.get('phone')
         person.save()
+        faculty_id = request.POST.get('faculty')
+        faculty_obj = Faculty.objects.filter(id=faculty_id).first() if faculty_id else None
         if hasattr(person, 'student'):
             person.student.year = request.POST.get('year')
             cursus_val = request.POST.get('cursus')
             if cursus_val:
                 person.student.cursus = cursus_val
+            if faculty_obj:
+                person.student.faculty = faculty_obj
             person.student.save()
+        elif hasattr(person, 'employee'):
+            office_val = request.POST.get('office')
+            if office_val is not None:
+                person.employee.office = office_val
+            if faculty_obj:
+                person.employee.faculty = faculty_obj
+            person.employee.save()
         return redirect('profile')
-    return render(request, 'edit_profile.html', {'person': person})
+    return render(request, 'edit_profile.html', {'person': person, 'faculties': faculties})
 
 @login_required
 def public_profile_view(request, person_id):

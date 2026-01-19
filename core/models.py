@@ -21,6 +21,7 @@ class Person(models.Model):
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
     email = models.EmailField()
+    password = models.CharField(max_length=128, null=True, blank=True)
     phone = models.CharField(max_length=20, null=True, blank=True)
     birth_date = models.DateField(null=True, blank=True)
     registration_number = models.CharField(max_length=20, unique=True)

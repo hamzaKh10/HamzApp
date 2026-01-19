@@ -170,9 +170,10 @@
             color: var(--ink);
             background: var(--surface);
             text-decoration: none;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .icon-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(2, 6, 14, 0.45); }
+        .icon-btn:focus-visible { outline: 2px solid rgba(33, 212, 198, 0.7); outline-offset: 2px; }
         .badge {
             position: absolute;
             top: -4px;
@@ -196,7 +197,10 @@
             text-decoration: none;
             color: var(--ink);
             background: var(--surface);
+            transition: border-color 0.2s ease, transform 0.2s ease;
         }
+        .nav-profile:hover { border-color: rgba(33, 212, 198, 0.4); transform: translateY(-1px); }
+        .nav-profile:focus-visible { outline: 2px solid rgba(33, 212, 198, 0.7); outline-offset: 2px; }
         .nav-name { font-weight: 600; font-size: 0.9rem; }
         .nav-role { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; }
         .avatar {
@@ -232,7 +236,7 @@
 
             <div class="search">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="ajaxSearch" placeholder="Find classmates, faculty, colleagues...">
+                <input type="text" id="ajaxSearch" placeholder="Find classmates, professors...">
                 <div id="results-box"></div>
             </div>
 

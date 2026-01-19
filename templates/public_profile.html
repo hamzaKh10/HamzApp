@@ -59,42 +59,79 @@
         }
         @keyframes floatA { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(16px); } }
         @keyframes floatB { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-        .layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: start; }
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+            align-items: start;
+            width: 100%;
+            max-width: 1120px;
+        }
         .card {
-            background: var(--surface);
+            background: linear-gradient(180deg, rgba(22, 31, 44, 0.98), rgba(17, 26, 40, 0.98));
             border: 1px solid var(--border);
             border-radius: 24px;
             padding: 28px;
             box-shadow: var(--shadow), 0 0 24px rgba(33, 212, 198, 0.12);
         }
         .profile-card { text-align: center; }
-        .posts-card { text-align: left; display: flex; flex-direction: column; gap: 14px; }
+        .posts-card {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: linear-gradient(180deg, rgba(22, 31, 44, 0.98), rgba(17, 26, 40, 0.98));
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: var(--shadow), 0 0 24px rgba(33, 212, 198, 0.12);
+        }
         .posts-header {
             font-family: "Fraunces", serif;
             font-size: 1.1rem;
             letter-spacing: 0.5px;
             color: var(--ink);
-            padding: 14px 18px;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            background: var(--surface);
-            box-shadow: var(--shadow), 0 0 18px rgba(33, 212, 198, 0.12);
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
         }
         .post-card {
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 16px 18px;
-            background: var(--surface);
-            box-shadow: var(--shadow), 0 0 18px rgba(33, 212, 198, 0.08);
+            padding: 14px 0 14px 14px;
+            border-left: 3px solid rgba(33, 212, 198, 0.35);
+        }
+        .post-card + .post-card {
+            margin-top: 8px;
+            padding-top: 18px;
+            border-top: 1px dashed var(--border);
         }
         .post-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
         .post-text { color: var(--ink); line-height: 1.6; }
+        .posts-list {
+            max-height: 677px;
+            overflow-y: auto;
+            padding-right: 6px;
+            scrollbar-gutter: stable;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(33, 212, 198, 0.6) rgba(17, 26, 40, 0.7);
+        }
+        .posts-list::-webkit-scrollbar {
+            width: 10px;
+        }
+        .posts-list::-webkit-scrollbar-track {
+            background: rgba(17, 26, 40, 0.7);
+            border-radius: 999px;
+        }
+        .posts-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(33, 212, 198, 0.85), rgba(243, 201, 105, 0.85));
+            border-radius: 999px;
+            border: 2px solid rgba(17, 26, 40, 0.7);
+        }
+        .posts-list::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, rgba(33, 212, 198, 1), rgba(243, 201, 105, 1));
+        }
         .post-empty {
-            border: 1px dashed var(--border);
-            border-radius: 16px;
-            padding: 16px 18px;
+            padding: 12px 0;
             color: var(--muted);
-            background: var(--surface);
+            border-top: 1px dashed var(--border);
         }
         .avatar {
             width: 90px;
@@ -121,12 +158,16 @@
         }
         @media (max-width: 900px) {
             .layout { grid-template-columns: 1fr; }
+            .card, .posts-card { padding: 18px; }
         }
         .info-item { display:flex; justify-content:space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
         .info-item:last-child { border-bottom: none; }
-        .btn { display: inline-block; margin: 18px 0 0; padding: 10px 18px; border-radius: 14px; text-decoration: none; font-weight: 600; }
+        .btn { display: inline-block; margin: 18px 0 0; padding: 10px 18px; border-radius: 14px; text-decoration: none; font-weight: 600; transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease; }
         .btn-primary { background: var(--accent); color: white; }
         .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+        .btn { border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 6px 14px rgba(2, 6, 14, 0.25); }
+        .btn:hover { box-shadow: 0 10px 20px rgba(2, 6, 14, 0.35); filter: brightness(0.98); }
+        .btn:active { transform: translateY(1px); }
     </style>
 </head>
 <body>
@@ -175,14 +216,20 @@
 
         <div class="posts-card">
             <div class="posts-header">Posts</div>
-            {% for p in posts %}
-                <div class="post-card">
-                    <div class="post-meta">{{ target.first_name }} {{ target.last_name }} · {{ p.publication_date|timesince }} ago</div>
-                    <div class="post-text">{{ p.content }}</div>
-                </div>
-            {% empty %}
-                <div class="post-empty">No posts yet.</div>
-            {% endfor %}
+            <div class="posts-list">
+            {% if is_friend or request.user.profile.id == target.id %}
+                {% for p in posts %}
+                    <div class="post-card">
+                        <div class="post-meta">{{ target.first_name }} {{ target.last_name }} - {{ p.publication_date|timesince }} ago</div>
+                        <div class="post-text">{{ p.content }}</div>
+                    </div>
+                {% empty %}
+                    <div class="post-empty">No posts yet.</div>
+                {% endfor %}
+            {% else %}
+                <div class="post-empty">Posts are visible to friends only.</div>
+            {% endif %}
+            </div>
         </div>
     </div>
 </body>

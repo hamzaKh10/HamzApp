@@ -59,20 +59,50 @@
         .shell { max-width: 1100px; margin: 0 auto; padding: 24px; }
         .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
         .brand { font-family: "Fraunces", serif; font-weight: 700; font-size: 1.5rem; text-decoration: none; color: var(--ink); }
-        .btn { border: none; border-radius: 14px; padding: 10px 16px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+        .btn { border: none; border-radius: 14px; padding: 10px 16px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease; }
         .btn-primary { background: var(--accent); color: white; }
         .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+        .btn { border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 6px 14px rgba(2, 6, 14, 0.25); }
+        .btn:hover { box-shadow: 0 10px 20px rgba(2, 6, 14, 0.35); filter: brightness(0.98); }
+        .btn:active { transform: translateY(1px); }
         .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
-        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: var(--shadow), 0 0 24px rgba(33, 212, 198, 0.12); }
+        .card { background: linear-gradient(180deg, rgba(22, 31, 44, 0.98), rgba(17, 26, 40, 0.98)); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: var(--shadow), 0 0 24px rgba(33, 212, 198, 0.12); }
         .badge { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
         .badge-stu { background: rgba(33, 212, 198, 0.28); color: #eafffb; }
         .badge-emp { background: rgba(255, 147, 79, 0.25); color: #ffe0c6; }
         .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
         .info-row:last-child { border-bottom: none; }
-        .friend-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+        .friend-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--border); transition: background 0.2s ease; }
         .friend-row:last-child { border-bottom: none; }
+        .friend-row:hover { background: rgba(255, 255, 255, 0.03); }
+        .empty-state { color: var(--muted); padding: 14px; border: 1px dashed var(--border); border-radius: 14px; text-align: center; }
         .friend-link { color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; }
         .avatar { width: 38px; height: 38px; border-radius: 12px; background: #1b2533; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+        .posts-list {
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 6px;
+            scrollbar-gutter: stable;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(33, 212, 198, 0.6) rgba(17, 26, 40, 0.7);
+        }
+        .posts-list::-webkit-scrollbar { width: 10px; }
+        .posts-list::-webkit-scrollbar-track {
+            background: rgba(17, 26, 40, 0.7);
+            border-radius: 999px;
+        }
+        .posts-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(33, 212, 198, 0.85), rgba(243, 201, 105, 0.85));
+            border-radius: 999px;
+            border: 2px solid rgba(17, 26, 40, 0.7);
+        }
+        .posts-list::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, rgba(33, 212, 198, 1), rgba(243, 201, 105, 1));
+        }
+        .post-item { padding: 12px 0 12px 12px; border-left: 3px solid rgba(33, 212, 198, 0.35); }
+        .post-item + .post-item { margin-top: 8px; padding-top: 16px; border-top: 1px dashed var(--border); }
+        .post-meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
+        .post-text { color: var(--ink); line-height: 1.6; }
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.35); backdrop-filter: blur(4px); z-index: 1000;
             justify-content: center; align-items: center; padding: 18px;
@@ -82,7 +112,11 @@
             padding: 26px; border-radius: 18px; width: min(360px, 92vw); text-align: center; box-shadow: var(--shadow);
             transform: scale(0.95); transition: 0.2s ease;
         }
-        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+            .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .card { padding: 18px; }
+        }
     </style>
 </head>
 <body>
@@ -104,7 +138,6 @@
                     <span class="badge badge-emp">Employee</span>
                 {% endif %}
             </h1>
-            <div style="color:var(--muted); margin-top:6px;"><i class="fa-solid fa-id-card"></i> {{ person.registration_number }}</div>
         </div>
 
         <div class="grid">
@@ -142,8 +175,22 @@
                     </button>
                 </div>
             {% empty %}
-                <p style="color:var(--muted);">No friends yet.</p>
+                <p class="empty-state">No friends yet.</p>
             {% endfor %}
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <h3 style="margin-top:0;">My Posts ({{ posts|length }})</h3>
+            <div class="posts-list">
+                {% for p in posts %}
+                    <div class="post-item">
+                        <div class="post-meta">{{ p.publication_date|timesince }} ago</div>
+                        <div class="post-text">{{ p.content }}</div>
+                    </div>
+                {% empty %}
+                    <p class="empty-state">No posts yet.</p>
+                {% endfor %}
+            </div>
         </div>
     </div>
 
